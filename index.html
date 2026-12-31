@@ -93,7 +93,8 @@
         transition: max-height .25s ease, padding .25s ease;
       }
       .nav-inner.open {
-        max-height: 20rem;
+        max-height: 75vh;
+        overflow-y: auto;
         padding: 0 1rem .6rem;
       }
       nav a {
@@ -342,13 +343,41 @@
       main { padding-inline: .5rem; }
       .card { padding-inline: .7rem; }
     }
+
+    section { scroll-margin-top: 7rem; }
+    .card ul { padding-left: 1.2rem; }
+    .card li { margin-bottom: .45rem; }
+    .card .resource-list { padding-left: 0; }
+    details, .changes, .limits { margin-block: 1rem; }
+    summary { cursor: pointer; color: var(--primary); font-weight: 600; padding: .5rem 0; }
+    .limits td:first-child, .changes td:not(:first-child) { white-space: nowrap; }
+    .changes :is(th,td):not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; }
+    .changes th, .limits th { white-space: normal; }
+    .saving-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin: 1.5rem 0; }
+    .saving-grid label, .saving-result div {
+      display: flex; justify-content: space-between; gap: .3rem; flex-wrap: wrap;
+    }
+    .saving-grid output { color: var(--primary); font-weight: bold; }
+    .saving-result {
+      background: #193872; color: white; border-radius: 12px; padding: 1.2rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .saving-result strong { display: block; font-size: clamp(1.3rem, 4vw, 2rem); margin: .4rem 0 1rem; }
+    .saving-result div { padding: .5rem 0; border-top: 1px solid #ffffff44; }
+    input[type="range"]:focus-visible { outline: 2px solid var(--primary); outline-offset: 7px; }
+    footer a { color: inherit; }
+    @media (max-width: 760px) {
+      .saving-grid { grid-template-columns: minmax(0, 1fr); }
+      .saving-result { padding: .9rem; }
+      #sparande .changes :is(th,td) { padding-inline: .2rem; }
+    }
   </style>
 </head>
 <body>
 
 <header>
   <h1>🏦 Hur mycket tjänar du in till pensionen?</h1>
-  <p>2027 · En guide till allmän pension, tjänstepension (ITP) och privat sparande - med interaktiv lönesimulator.</p>
+  <p>2027 · Se vad jobbet ger och räkna på ditt eget sparande.</p>
 </header>
 
 <nav>
@@ -361,14 +390,16 @@
     Meny
   </button>
   <div class="nav-inner" id="nav-inner">
-    <a href="#tldr"     onclick="closeNav()">TL;DR</a>
-    <a href="#allman"   onclick="closeNav()">Allmän pension</a>
-    <a href="#tjanste"  onclick="closeNav()">Tjänstepension</a>
-    <a href="#exempel"  onclick="closeNav()">Löneexempel</a>
-    <a href="#historik" onclick="closeNav()">Historik IBB</a>
-    <a href="#simulator" onclick="closeNav()">Simulator</a>
-    <a href="#privat"   onclick="closeNav()">Privat sparande</a>
-    <a href="#resurser" onclick="closeNav()">Resurser</a>
+    <a href="#tldr" onclick="closeNav()">Start</a>
+    <a href="#allman" onclick="closeNav()">Allmän pension</a>
+    <a href="#tjanste" onclick="closeNav()">Tjänstepension</a>
+    <a href="#exempel" onclick="closeNav()">Löneexempel</a>
+    <a href="#simulator" onclick="closeNav()">Lön</a>
+    <a href="#historik" onclick="closeNav()">Lönesamtal</a>
+    <a href="#privat" onclick="closeNav()">Eget sparande</a>
+    <a href="#sparande" onclick="closeNav()">Sparkalkyl</a>
+    <a href="#checklista" onclick="closeNav()">Checklista</a>
+    <a href="#resurser" onclick="closeNav()">Källor</a>
   </div>
 </nav>
 
@@ -376,62 +407,59 @@
 
   <!-- ── TL;DR ──────────────────────────────────────────────────────────── -->
   <section class="card" id="tldr">
-    <h2>⚡ Det viktigaste inför nästa lönesamtal</h2>
-    <p>Din pension kan komma från tre håll. Du tjänar in allmän pension genom bland annat arbete.
-      Arbetsgivaren kan betala tjänstepension och du kan komplettera med eget sparande.</p>
-    <p>Med ITP 1 betalar arbetsgivaren 4,5 % upp till <strong>54 125 kr/mån</strong> och 30 % på
-      lönedelen däröver upp till 216 500 kr. Vid <strong>58 200 kr/mån</strong> har du redan nått
-      taket för intjänande till allmän pension vid jämn lön under 2027.</p>
-    <p>Ta reda på vilket avtal du har. Jämför <a href="#simulator">månadens intjänande</a> med och utan
-      tjänstepension och se din prognos för framtida utbetalningar på <a href="https://www.minpension.se/">minPension</a>.</p>
+    <h2>⚡ Din framtid – ditt ansvar</h2>
+    <p>Du tjänar in allmän pension när du arbetar. Arbetsgivaren kan bidra med tjänstepension.
+      Den tredje delen, ditt eget sparande, styr du själv.</p>
+    <p><strong>Att pensionen räcker livet ut betyder inte att den räcker hela månaden.</strong>
+      Ta reda på vad du behöver för att leva som du vill. Börja spara regelbundet, även om beloppet är litet.</p>
+    <p><a href="#simulator">Se vad lönen ger</a> · <a href="#sparande">Räkna på ditt sparande</a> · <a href="#checklista">Kom igång</a></p>
   </section>
 
   <!-- ── Allmän pension ──────────────────────────────────────────────────── -->
   <section class="card" id="allman">
     <h2>📋 Allmän pension</h2>
-    <p>För varje år du arbetar får du normalt pensionsrätter motsvarande 18,5 % av din
-      pensionsgrundande inkomst (PGI). Även exempelvis föräldraledighet och studier kan ge pensionsrätt.</p>
+    <p>Varje år tjänar du normalt in 18,5 % av din pensionsgrundande inkomst (PGI) i pensionsrätt.
+      Både inkomstpension och premiepension betalas ut livet ut.</p>
     <h3>Inkomstpension · 16 % av PGI</h3>
-    <p>Din pensionsrätt är ett löfte om framtida utbetalningar. Från ditt håll är det en fordran
-      på pensionssystemet. Från systemets håll är det en pensionsskuld till dig.
-      Pengarna som betalas in i dag går främst till dagens pensionärer. På ditt pensionskonto
-      registreras värdet av det du tjänat in, men du kan inte ta ut saldot som ett engångsbelopp.</p>
-    <p>Under arbetslivet räknas behållningen normalt om med inkomstindex, som följer utvecklingen
-      av genomsnittsinkomsterna. De kan växa både snabbare och långsammare än priserna.
-      Om systemets skulder överstiger tillgångarna kan den automatiska balanseringen bromsa uppräkningen.
+    <p>Din pensionsrätt är i praktiken en skuld som pensionssystemet har till dig.
+      Dagens avgifter finansierar främst dagens pensioner. Värdet på ditt konto följer normalt
+      inkomstutvecklingen i Sverige. Du kan varken placera pengarna själv eller ta ut hela beloppet på en gång.</p>
+    <details><summary>Läs mer om hur pensionen räknas om</summary>
+      <p>Inkomstindex följer genomsnittsinkomsterna, som kan öka snabbare eller långsammare än priserna.
+      Om skulderna överstiger tillgångarna kan automatisk balansering bromsa uppräkningen.
       Vid pensionering delas behållningen med ett delningstal som bland annat speglar förväntad återstående livslängd.</p>
+    </details>
     <h3>Premiepension · 2,5 % av PGI</h3>
-    <p>Den här delen placeras i fonder. Du kan välja själv eller använda förvalet AP7 Såfa.
-      När du börjar ta ut premiepension kan du behålla fondförsäkringen eller välja traditionell försäkring.
-      Inkomstpensionen betalas ut livet ut, och det gäller även premiepensionen.</p>
-    <p><strong>Med fondförsäkring är månadsbeloppet inte garanterat.</strong>
-      Premiepensionen räknas om varje år. Dålig avkastning kan göra att din månadsutbetalning
-      minskar kraftigt. Att pensionen är livslång innebär därför inte att den räcker att leva på.</p>
+    <p>Du väljer fonder själv eller får förvalet AP7 Såfa. Med fondförsäkring räknas beloppet om varje år
+      och kan minska kraftigt vid dålig avkastning. Vid pensionering kan du välja traditionell försäkring med ett garanterat belopp.</p>
     <h3>Garantipension och inkomstpensionstillägg</h3>
-    <p>Garantipension är ett skattefinansierat grundskydd för dig med låg eller ingen inkomstgrundad pension.
-      Bland annat bosättningstid i Sverige och civilstånd påverkar beloppet.
-      Vissa får också inkomstpensionstillägg, som bland annat beror på pensionens storlek och antal år med
-      pensionsgrundande inkomst. Inget av dessa stöd ingår i simulatorn.</p>
-    <h3>Vad betyder de olika taken 2027?</h3>
-    <p>Skatteverket fastställer PGI årsvis. För lön räknas normalt den allmänna pensionsavgiften på 7 % bort.
-      Avgiften ger normalt motsvarande skattereduktion. Inkomstbasbeloppet (IBB) är 86 600 kr.</p>
-    <ul>
-      <li><strong>58 239 kr/mån</strong> är det avrundade avgiftstaket (8,07 IBB eller 698 862 kr/år).</li>
-      <li><strong>58 200 kr/mån</strong> i jämn bruttolön räcker för maximalt intjänande.
-        Från 698 400 kr/år dras den avrundade maxavgiften på 48 900 kr.</li>
-      <li><strong>54 125 kr/mån</strong> är då din PGI utslagen per månad (7,5 IBB eller 649 500 kr/år).
-        Samma belopp är gränsen för den högre ITP 1-premien, som beräknas på bruttolönen.</li>
-    </ul>
-    <div class="info-box">Vid 510 000 kr i årslön blir avgiften 35 700 kr och PGI 474 300 kr.
-      Årets pensionsrätt blir 474 300 × 18,5 % ≈ <strong>87 746 kr</strong>.</div>
+    <p>Garantipension är ett grundskydd vid låg eller ingen inkomstgrundad pension. Vissa kan även få
+      inkomstpensionstillägg. Båda ligger utanför simulatorn.</p>
+    <h3>Tre lönegränser 2027</h3>
+    <table class="limits">
+      <thead><tr><th>Bruttolön/mån</th><th>Vad händer?</th></tr></thead>
+      <tbody>
+        <tr><td>54 125 kr</td><td>ITP 1-premien ökar från 4,5 till 30 % på nästa lönekrona.</td></tr>
+        <tr><td>58 200 kr</td><td>Du når maximal allmän pensionsrätt vid jämn lön hela året.</td></tr>
+        <tr><td>216 500 kr</td><td>Du får ingen ordinarie ITP 1-premie på lön över gränsen.</td></tr>
+      </tbody>
+    </table>
+    <details><summary>Så räknas PGI och avgiftstaket ut</summary>
+      <p>Skatteverket fastställer PGI årsvis. Den allmänna pensionsavgiften på 7 % räknas normalt bort
+      och ger normalt motsvarande skattereduktion. Vid 510 000 kr i årslön blir PGI 474 300 kr
+      och pensionsrätten cirka 87 746 kr.</p>
+      <p>Inkomstbasbeloppet (IBB) är 86 600 kr. Avgiftstaket är 8,07 IBB eller 698 862 kr/år
+      (cirka 58 239 kr/mån). Efter avrundning av maxavgiften till 48 900 kr räcker 698 400 kr i årslön
+      för högsta PGI på 649 500 kr (7,5 IBB).</p>
+    </details>
   </section>
 
   <!-- ── Tjänstepension ──────────────────────────────────────────────────── -->
   <section class="card" id="tjanste">
     <h2>🏢 Tjänstepension och ITP</h2>
-    <p>Tjänstepension är samlingsnamnet för pension via jobbet. Många känner igen namnet ITP,
-      det kollektivavtalade pensionssystemet för privatanställda tjänstemän.
-      Även arbetsgivare utan kollektivavtal kan erbjuda tjänstepension. Kontrollera villkoren hos din arbetsgivare.</p>
+    <p>Tjänstepension är pension via jobbet. ITP gäller privatanställda tjänstemän med kollektivavtal.
+      Även arbetsgivare utan kollektivavtal kan erbjuda tjänstepension. Fråga vad som gäller för dig.</p>
+    <details><summary>Vilket avtal gäller för mitt yrke?</summary>
     <div class="table-wrap">
       <table>
         <thead><tr><th>Avtal</th><th>Vilka omfattas vanligtvis?</th></tr></thead>
@@ -445,48 +473,27 @@
         </tbody>
       </table>
     </div>
-    <h3>Så räknar vi på ITP 1</h3>
-    <p>Premien till ålderspension är 4,5 % på månadslönen upp till 54 125 kr (7,5 IBB per år)
-      och 30 % på delen mellan 54 125 och 216 500 kr (30 IBB per år).
-      ITP 2 är till stor del förmånsbestämd och följer andra regler.</p>
-    <p>Flexpension kan ge en extra premie och möjlighet att gå ned i arbetstid senare.
-      Jämför villkoren i ditt avtal och eventuell påverkan på lönen innan du väljer. Extra premier ingår inte här.</p>
-    <h3>När lönen står still men gränsen flyttas</h3>
-    <p>Från 2026 till 2027 höjs gränsen från 52 125 till 54 125 kr. Under den gamla gränsen ändras inget
-      i ITP 1 vid oförändrad lön. Mellan gränserna får en del av lönen lägre premie.
-      Vid 54 125 kr och upp till det gamla övre taket flyttas hela 2 000 kr från 30 till 4,5 %.</p>
-    <div class="info-box"><strong>Vid 70 000 kr i oförändrad månadslön</strong> minskar premien med
-      510 kr/mån, alltså 6 120 kr mindre per år som kan ge avkastning i din tjänstepension.
-      Samtidigt ökar pensionsrätten i det allmänna systemet med 370 kr/mån. Summan minskar med 140 kr/mån.
-      Redan mellan det gamla och det nya intjänandetaket får du en del av ökningen.</div>
-    <p>En högre pensionsrätt ger dig inte samma placeringsmöjligheter som en premie till ITP 1.
-      Om du värderar möjligheten att välja förvaltning kan du därför vilja kompensera hela premiebortfallet.
-      Vid 70 000 kr räcker 1 700 kr mer i lön för att återställa premien (30 % × 1 700 = 510 kr).</p>
-    <p><strong>Inför lönesamtalet.</strong> Vill du ha en enkel utgångspunkt utan att räkna själv?
-      Prova 6 % som förhandlingsmål och jämför med löneutvecklingen i din bransch.
-      Behovet varierar med lönen. IBB steg cirka 3,8 % i år. Bedöm köpkraften separat genom att
-      jämföra din löneökning med inflationen.</p>
-    <h3>Om din arbetsgivare erbjuder fast procent på hela lönen</h3>
-    <p>
-      Jämfört med ITP-modellen bör procentsatsen vara ungefär:
-    </p>
+    </details>
+    <p>Här räknar vi med ITP 1. Arbetsgivaren betalar 4,5 % upp till 54 125 kr/mån och 30 % på lönedelen
+      mellan 54 125 och 216 500 kr. ITP 2 följer andra regler. Flexpension kan ge extra premier som inte ingår här.</p>
+    <h3>Har du samma procentsats på hela lönen?</h3>
+    <p>Jämför arbetsgivarens erbjudande med den andel av lönen som ITP 1 skulle ge.</p>
     <div class="table-wrap">
       <table>
         <thead><tr><th>Månadslön</th><th>Fast premie motsvarande ITP 1</th></tr></thead>
         <tbody>
           <tr><td>40 000 kr</td><td>4,5 %</td></tr>
-          <tr><td>54 125 kr</td><td>~4,5 % (exakt ITP-gräns)</td></tr>
+          <tr><td>54 125 kr</td><td>4,5 %</td></tr>
           <tr><td>60 000 kr</td><td>~7,0 %</td></tr>
           <tr><td>70 000 kr</td><td>~10,3 %</td></tr>
         </tbody>
       </table>
     </div>
-    <p>Tumregel: ovanför 54 125 kr ökar kraven snabbt på grund av 30 %-regeln.</p>
   </section>
 
   <!-- ── Löneexempel (statisk tabell) ─────────────────────────────────────── -->
   <section class="card" id="exempel">
-    <h2>📊 Löneexempel - total månatlig avsättning (2027)</h2>
+    <h2>📊 Löneexempel 2027</h2>
     <p>
       Tabellen visar ungefärlig total månatlig pensionsavsättning på ett urval lönenivåer,
       med respektive utan ITP 1.
@@ -555,47 +562,6 @@
     </p>
   </section>
 
-  <!-- ── Historisk tabell ─────────────────────────────────────────────────── -->
-  <section class="card" id="historik">
-    <h2>📅 Historik - IBB och ITP 1-gränser per år</h2>
-    <p>
-      Tabellen visar hur inkomstbasbeloppet och ITP 1-gränserna har förändrats sedan 2020.
-      Den sista kolumnen beräknar automatiskt din ITP 1-avsättning per månad baserat på
-      lönen du angett i simulatorn nedan.
-    </p>
-
-    <div class="table-wrap">
-      <label class="compact">Visa
-        <select id="history-view">
-          <option value="premie">ITP 1-gräns och premie</option>
-          <option value="tak">IBB och AP-tak</option>
-        </select>
-      </label>
-      <p class="compact">Belopp i kr per månad. IBB anges per år.</p>
-      <table id="history-table" data-view="premie">
-        <thead>
-          <tr>
-            <th>År</th>
-            <th>IBB</th>
-            <th><span class="wide">ITP 1 bas (4,5 % upp till)</span><span class="compact">Gräns</span></th>
-            <th>AP-tak<span class="wide"> / mån</span></th>
-            <th>Din ITP 1<span class="wide"> / mån</span></th>
-          </tr>
-        </thead>
-        <tbody id="history-tbody">
-          <!-- fylls av JS -->
-        </tbody>
-      </table>
-    </div>
-    <p style="font-size:.82rem;color:var(--muted);margin-top:.6rem">
-      AP-taket visar vilken jämn månadslön som räcker för högsta pensionsgrundande inkomst.
-      "Din ITP 1 / mån" beräknas med årets gränser och lönen från simulatorn.
-      <strong>Klicka på valfritt antal värden för att låsa dem</strong> - det låsta beloppet
-      visas kvar under det levande värdet när du justerar lönen med slidern.
-      Klicka igen för att låsa upp.
-    </p>
-  </section>
-
   <!-- ── Simulator ───────────────────────────────────────────────────────── -->
   <section class="card" id="simulator">
     <h2>🎚️ Vad tjänar du in varje månad?</h2>
@@ -603,7 +569,7 @@
       Din framtida månadsutbetalning beror också på arbetslivets längd, uttagsålder och avkastning.
       Se din prognos på <a href="https://www.minpension.se/">minPension</a>.</div>
     <p>Välj en bruttolön. Vi räknar på samma lön hela året, med ITP 1 och utan andra inkomster.
-      PGI beräknas årsvis med avrundad pensionsavgift. Saknar du tjänstepension, läs kolumnen för allmän pension.</p>
+      PGI beräknas årsvis med avrundad pensionsavgift. Saknar du tjänstepension, se beloppet för allmän pension.</p>
     <div class="slider-section">
       <div class="slider-header">
         <label for="salary-slider">Månadslön (brutto):</label>
@@ -672,9 +638,9 @@
       </table>
     </div>
 
-    <h3>Vad ändras vid samma lön från 2026 till 2027?</h3>
+    <h3>Förändring 2026–2027</h3>
     <div class="info-box" id="comparison" aria-live="polite"></div>
-    <p>Jämförelsen gäller intjänande per månad. Den tar inte hänsyn till inflation eller framtida avkastning.
+    <p>Vi jämför samma månadslön båda åren. Den tar inte hänsyn till inflation eller framtida avkastning.
       Varje belopp avrundas separat.</p>
     <div class="chart-wrap" style="margin-top:1.5rem">
       <canvas id="pensionChart"></canvas>
@@ -684,7 +650,7 @@
     </p>
 
     <!-- Curve chart -->
-    <h3 style="margin-top:1.8rem">Avsättning som funktion av lönen (kurvor)</h3>
+    <h3 style="margin-top:1.8rem">Så påverkar lönen din pension</h3>
     <div class="chart-wrap" style="height:340px;margin-top:.8rem">
       <canvas id="curveChart"></canvas>
     </div>
@@ -695,31 +661,118 @@
     </p>
   </section>
 
+  <!-- ── Historisk tabell ─────────────────────────────────────────────────── -->
+  <section class="card" id="historik">
+    <h2>📅 Historik och löneförhandling</h2>
+    <h3>Samma lön kan ge lägre tjänstepension</h3>
+    <p>Gränsen för den högre ITP 1-premien steg från 52 125 till 54 125 kr.
+      Vid 70 000 kr i oförändrad månadslön får du därför 4,5 % i stället för 30 % på 2 000 kr.</p>
+    <table class="changes">
+      <thead><tr><th>Vid 70 000 kr/mån</th><th>2027 jämfört med 2026</th></tr></thead>
+      <tbody>
+        <tr><td>Allmän pensionsrätt</td><td>+370 kr/mån</td></tr>
+        <tr><td>ITP 1</td><td>−510 kr/mån</td></tr>
+        <tr><td>Totalt intjänat</td><td>−140 kr/mån</td></tr>
+      </tbody>
+    </table>
+    <p><strong>Det blir 6 120 kr mindre i tjänstepension på ett år.</strong> Du går också miste om möjlig avkastning
+      på de pengarna. En högre allmän pensionsrätt ger andra placeringsmöjligheter än ITP 1.</p>
+    <p>Här återställer 1 700 kr mer i månadslön (2,43 %) den tidigare premien.
+      Vill du också stärka köpkraften och spara mer kan du använda <strong>6 % som förhandlingsmål</strong>.
+      Anpassa målet efter inflationen, din lön och din bransch.</p>
+    <h3>Jämför åren med din valda lön</h3>
+    <p>Tabellen använder lönen från <a href="#simulator">simulatorn</a>. Tryck på ett belopp i
+      ”Din ITP 1” för att behålla det som jämförelse när du ändrar lönen. Tryck igen för att låsa upp.</p>
+    <div class="table-wrap">
+      <label class="compact">Visa
+        <select id="history-view">
+          <option value="premie">ITP 1-gräns och premie</option>
+          <option value="tak">IBB och pensionstak</option>
+        </select>
+      </label>
+      <p class="compact">Belopp i kr per månad. IBB anges per år.</p>
+      <table id="history-table" data-view="premie">
+        <thead>
+          <tr>
+            <th>År</th>
+            <th>IBB</th>
+            <th><span class="wide">ITP 1 bas (4,5 % upp till)</span><span class="compact">Gräns</span></th>
+            <th>Pensionstak<span class="wide"> / mån</span></th>
+            <th>Din ITP 1<span class="wide"> / mån</span></th>
+          </tr>
+        </thead>
+        <tbody id="history-tbody">
+          <!-- fylls av JS -->
+        </tbody>
+      </table>
+    </div>
+    <p style="font-size:.82rem;color:var(--muted);margin-top:.6rem">
+      Pensionstaket visar månadslönen som ger maximal allmän pensionsrätt.
+      IBB står för inkomstbasbelopp.
+    </p>
+  </section>
+
+
+
   <!-- ── Privat sparande ─────────────────────────────────────────────────── -->
   <section class="card" id="privat">
-    <h2>💰 Privat sparande</h2>
-    <p>Saknar du tjänstepension kan du behöva spara själv oavsett lön.
-      Vid 40 000 kr/mån motsvarar ITP 1 en premie på 1 800 kr i månaden. Vid 70 000 kr är den
-      cirka 7 198 kr. Över 58 200 kr ger ytterligare lön heller ingen extra allmän pensionsrätt vid jämn månadslön.
-      Premien visar vad en arbetsgivare skulle ha betalat. Eget sparande görs ofta med redan beskattade pengar.</p>
-    <h3>Räcker pengarna hela månaden?</h3>
-    <p>Även efter 40 år i arbetslivet kan pensionen vara svår att leva på. Livslång utbetalning säger
-      hur länge du får pengar. Hur mycket du får beror bland annat på livsinkomst, uttagsålder och avkastning.
-      Delar av tjänstepensionen kan dessutom betalas ut under en begränsad tid.</p>
+    <h2>💰 Privat sparande ger dig valfrihet</h2>
+    <p>Med eget kapital kan du lättare gå ned i arbetstid, gå i pension tidigare eller klara oväntade utgifter.
+      Även med en bra tjänstepension behöver du veta hur långt pengarna räcker.</p>
+    <p>Saknar du tjänstepension? Vid 40 000 kr i lön skulle en arbetsgivare med ITP 1 betala 1 800 kr/mån.
+      Vid 70 000 kr blir det cirka 7 198 kr. Tänk på att du ofta sparar privat med skattade pengar.</p>
     <div class="info-box"><strong>Exempel på en månadsbudget efter skatt</strong>
       <p>Du behöver 20 000 kr till boende, mat och övriga utgifter. Om prognosen visar 16 000 kr i
       allmän pension och 3 000 kr i tjänstepension saknas 1 000 kr varje månad.
       Om tjänstepensionen upphör efter tio år växer underskottet till 4 000 kr i dagens penningvärde.</p></div>
-    <p>Jämför flera uttagsåldrar på <a href="https://www.minpension.se/">minPension</a>.
-      Kontrollera hur länge varje del betalas ut. Gör en budget både för de första åren och för tiden därefter.</p>
-    <p>Har du utrymme kan du pröva att spara 10 % av nettolönen som ett räkneexempel.
-      Anpassa sparandet efter din buffert, tiden till pension och det belopp du behöver.
-      Även ett mindre regelbundet sparande kan göra skillnad. Jämför avgifter och sprid riskerna.</p>
+    <p>Bygg en buffert och starta ett automatiskt månadssparande. Sikta gärna på <strong>10 % av nettolönen</strong>
+      om ekonomin tillåter det. Börja med det du har råd med och höj beloppet när lönen ökar.</p>
   </section>
 
-  <!-- ── Resurser ────────────────────────────────────────────────────────── -->
+  <section class="card" id="sparande">
+    <h2>📈 Vad kan ditt sparande bli värt?</h2>
+    <p>Prova att flytta fram sparstarten fem år genom att korta spartiden. Hur mycket behöver du då spara för att nå samma mål?</p>
+    <div class="saving-grid">
+      <div class="slider-section">
+        <label for="monthly">Månadssparande <output for="monthly"></output></label>
+        <input type="range" id="monthly" min="0" max="20000" step="100" value="1000">
+        <label for="years">Spartid <output for="years"></output></label>
+        <input type="range" id="years" min="1" max="60" value="30">
+        <label for="rate">Årlig real avkastning <output for="rate"></output></label>
+        <input type="range" id="rate" min="-3" max="10" step="0.5" value="4">
+      </div>
+      <div class="saving-result" aria-live="polite">
+        I dagens penningvärde
+        <strong id="future"></strong>
+        <div>Insättningar <span id="paid"></span></div>
+        <div>Avkastning <span id="gain"></span></div>
+      </div>
+    </div>
+    <p>Vi antar insättningar i slutet av varje månad, höjda i takt med inflationen.
+      Avkastningen är ett antagande efter inflation, avgifter och skatt. Den kan bli negativ.</p>
+    <details><summary>Jämför 20, 30 och 40 års sparande vid 4 %</summary>
+      <p>Alla belopp i tusental kronor utom månadssparandet.</p>
+      <table class="changes">
+        <thead><tr><th>Kr/mån</th><th>20 år</th><th>30 år</th><th>40 år</th></tr></thead>
+        <tbody id="savings-examples"></tbody>
+      </table>
+    </details>
+  </section>
+
+  <section class="card" id="checklista">
+    <h2>✅ Vad kan du göra redan idag?</h2>
+    <ul>
+      <li>Jämför uttagsåldrar på <a href="https://www.minpension.se/">minPension</a>. Kontrollera när tidsbegränsade utbetalningar upphör.</li>
+      <li>Gör en budget för både de första pensionsåren och tiden därefter.</li>
+      <li>Kontrollera ditt pensionsavtal och vad arbetsgivaren faktiskt betalar in.</li>
+      <li>Se över fondval och avgifter. Sprid riskerna.</li>
+      <li>Automatisera sparandet och höj det vid nästa löneökning.</li>
+      <li>Gå igenom pensionen och sparandet varje år.</li>
+    </ul>
+  </section>
+
   <section class="card" id="resurser">
-    <h2>🔗 Resurser</h2>
+    <h2>🔗 Resurser och källor</h2>
     <ul class="resource-list">
       <li>
         <a href="https://www.minpension.se/" target="_blank" rel="noopener">MinPension.se</a>
@@ -735,23 +788,23 @@
         - Avanzas pensionssidor med guider och fonder.
       </li>
       <li>
-        <a href="https://soundcloud.com/minpensionspodden/ep-87-ger-hog-lon-alltid-hog-pension-med-stefan-holmberg-sv-ingenjorer" target="_blank" rel="noopener">
-          Ger hög lön alltid hög pension? - Stefan Holmberg, Sveriges Ingenjörer
+        <a href="https://podcasters.spotify.com/pod/show/minpensionspodden/episodes/Ep-87-Ger-hg-ln-alltid-hg-pension---med-Stefan-Holmberg--Sv-Ingenjrer-e2phske" target="_blank" rel="noopener">
+          Ger hög lön alltid hög pension? - Stefan Holmberg, Sveriges Ingenjörer (19 apr 2019)
         </a>
       </li>
       <li>
-        <a href="https://soundcloud.com/minpensionspodden/ep-59_hur-mycket-pengar-behover-en-pensionar" target="_blank" rel="noopener">
-          Hur mycket pengar behöver en pensionär? - MinPensionspodden
+        <a href="https://podcasters.spotify.com/pod/show/minpensionspodden/episodes/Ep-59-Hur-mycket-pengar-behver-en-pensionr-e2phsmm" target="_blank" rel="noopener">
+          Hur mycket pengar behöver en pensionär? - MinPensionspodden (4 maj 2018)
         </a>
       </li>
       <li>
-        <a href="https://soundcloud.com/minpensionspodden/ep-61_att-tanka-pa-om-du-vill-ga-i-pension-tidigt-med-niclas-berthilsson" target="_blank" rel="noopener">
-          Så går du tidigt i pension - Niclas Berthilsson
+        <a href="https://podcasters.spotify.com/pod/show/minpensionspodden/episodes/Ep-61-S-gr-du-i-pension-tidigt---med-Niclas-Berthilsson-e2phsmd" target="_blank" rel="noopener">
+          Så går du tidigt i pension - Niclas Berthilsson (1 jun 2018)
         </a>
       </li>
       <li>
-        <a href="https://soundcloud.com/minpensionspodden/ep-72-avgifterna-som-ater-upp-pensionen-med-nicklas-investeraren-andersson" target="_blank" rel="noopener">
-          Avgifterna som äter upp pensionen - Nicklas "Investeraren" Andersson
+        <a href="https://podcasters.spotify.com/pod/show/minpensionspodden/episodes/Ep-72-Avgifterna-som-ter-upp-pensionen---med-Nicklas-Investeraren-Andersson-e2phsim" target="_blank" rel="noopener">
+          Avgifterna som äter upp pensionen - Nicklas "Investeraren" Andersson (5 okt 2018)
         </a>
       </li>
       <li><a href="https://www.pensionsmyndigheten.se/forsta-din-pension/om-pensionssystemet/sa-beraknas-din-pension-basbelopp-berakningsfaktorer-och-varderegler">Pensionsmyndigheten – belopp och beräkningsregler 2027</a></li>
@@ -765,7 +818,7 @@
 
 <footer>
   <p>Innehållet är informativt och ej personlig rådgivning. Beräkningarna för 2027 utgår från ett inkomstbasbelopp på 86 600 kr och oförändrade procentsatser.</p>
-  <p style="margin-top:.3rem">pension.fri.nu</p>
+  <p style="margin-top:.3rem"><a href="https://davethebabe.github.io/pension/">davethebabe.github.io/pension</a></p>
 </footer>
 
 <script>
@@ -903,8 +956,42 @@ function fmt(n) {
 }
 
 /* ═══════════════════════════════════════════════════════════════════
-   BAR CHART
+   SAVINGS CALCULATOR
 ═══════════════════════════════════════════════════════════════════ */
+// End-of-month deposits in today's purchasing power, effective annual real return.
+function savingsValue(monthly, years, percent) {
+  if (percent === 0) return monthly * years * 12;
+  const logRate = Math.log1p(percent / 100);
+  return monthly * Math.expm1(years * logRate) / Math.expm1(logRate / 12);
+}
+
+const savingsControls = [...document.querySelectorAll('#sparande input')];
+function updateSavings() {
+  const [monthly, years, rate] = savingsControls.map(input => input.valueAsNumber);
+  const labels = [fmt(monthly), years + ' år', rate.toLocaleString('sv-SE') + ' %'];
+  savingsControls.forEach((input, i) => {
+    input.labels[0].querySelector('output').value = labels[i];
+    input.setAttribute('aria-valuetext', labels[i]);
+    const pct = 100 * (input.valueAsNumber - input.min) / (input.max - input.min);
+    input.style.background = 'linear-gradient(to right, var(--primary) ' + pct + '%, #cbd5e1 ' + pct + '%)';
+  });
+  const paid = monthly * years * 12;
+  const future = Math.round(savingsValue(monthly, years, rate));
+  document.getElementById('future').textContent = fmt(future);
+  document.getElementById('paid').textContent = fmt(paid);
+  document.getElementById('gain').textContent = fmt(future - paid);
+}
+savingsControls.forEach(input => input.addEventListener('input', updateSavings));
+updateSavings();
+for (const monthly of [500, 1000, 2000, 5000]) {
+  const row = document.getElementById('savings-examples').insertRow();
+  row.insertCell().textContent = monthly.toLocaleString('sv-SE');
+  for (const years of [20, 30, 40]) {
+    row.insertCell().textContent = Math.round(savingsValue(monthly, years, 4) / 1000).toLocaleString('sv-SE');
+  }
+}
+
+// Bar chart
 const barCtx = document.getElementById('pensionChart').getContext('2d');
 const barChart = new Chart(barCtx, {
   type: 'bar',

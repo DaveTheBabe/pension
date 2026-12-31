@@ -23,9 +23,11 @@ Sidan riktar sig till privatpersoner som vill förstå hur allmän pension, tjä
 | **Allmän pension** | Förklaring av inkomst- och premiepension, PGI-mekaniken (7 % avgift), 18,5 %-regeln och inkomsttaket |
 | **Tjänstepension (ITP 1)** | Avtalstabell, 4,5 %/30 %-reglerna, nyckeltal 2027, effekt av ändrat IBB |
 | **Löneexempel** | Statisk tabell med beräknade avsättningar för 30 000 / 54 125 / 70 000 kr/mån |
-| **Historik IBB** | Tabell 2020–2027 med IBB, ITP 1-gränser och AP-tak per år – med interaktiv lås-funktion |
 | **Interaktiv simulator** | Slider 10 000–120 000 kr/mån med jämförelse mot föregående år, live-uppdaterad tabell, stapeldiagram och kurvdiagram |
+| **Historik IBB** | Tabell 2020–2027 med IBB, ITP 1-gränser och pensionstak per år – med interaktiv lås-funktion |
 | **Privat sparande** | Råd, tumregler, riskperspektiv, systemets hållbarhet vs. tillräcklighet |
+| **Sparkalkyl** | Månatliga insättningar i dagens penningvärde under 1–60 år, med effektiv real årsavkastning efter skatt och avgifter. |
+| **Checklista** | Årlig genomgång av pension och sparande |
 | **Resurser** | Länkar till MinPension, Ekonomifakta, Avanza, Pensionsmyndigheten och podcavsnitt |
 
 ---
