@@ -296,6 +296,35 @@
       margin-top: 1px;
     }
     .locked-row { background: #fefce8 !important; }
+
+    .compact { display: none; }
+    @media (max-width: 850px) {
+      .card { padding: 1rem; }
+      .wide { display: none; }
+      span.compact { display: inline; }
+      table.compact { display: table; }
+      p.compact, label.compact { display: block; }
+      table { font-size: .9rem; font-variant-numeric: tabular-nums; }
+      thead th, tbody td { padding: .65rem .35rem; white-space: normal; }
+      #tjanste table { table-layout: fixed; hyphens: auto; }
+      #tjanste th:first-child { width: 40%; }
+      #tjanste td { overflow-wrap: break-word; }
+      :is(.compact, #history-table) :is(td, th):not(:first-child) {
+        text-align: right;
+        white-space: nowrap;
+      }
+      #history-view { font: inherit; font-size: 1rem; padding: .4rem; max-width: 100%; }
+      #history-table[data-view="premie"] :is(th,td):nth-child(2),
+      #history-table[data-view="premie"] :is(th,td):nth-child(4),
+      #history-table[data-view="tak"] :is(th,td):nth-child(3),
+      #history-table[data-view="tak"] :is(th,td):nth-child(5) { display: none; }
+      #history-table .itp-cell::after { display: none; }
+      #history-table .itp-cell { color: var(--primary); }
+    }
+    @media (max-width: 380px) {
+      main { padding-inline: .5rem; }
+      .card { padding-inline: .7rem; }
+    }
   </style>
 </head>
 <body>
@@ -426,7 +455,7 @@
     </p>
     <div class="table-wrap">
       <table>
-        <thead><tr><th>Månadslön</th><th>Minsta procent (fast) för att motsvara ITP</th></tr></thead>
+        <thead><tr><th>Månadslön</th><th>Fast premie motsvarande ITP 1</th></tr></thead>
         <tbody>
           <tr><td>40 000 kr</td><td>4,5 %</td></tr>
           <tr><td>54 125 kr</td><td>~4,5 % (exakt ITP-gräns)</td></tr>
@@ -446,7 +475,12 @@
       med respektive utan ITP 1.
     </p>
     <div class="table-wrap">
-      <table>
+      <table class="compact">
+        <caption>Intjänande i kr/mån med och utan ITP 1</caption>
+        <thead><tr><th>Lön</th><th>Utan ITP</th><th>Med ITP</th></tr></thead>
+        <tbody id="salary-examples"></tbody>
+      </table>
+      <table class="wide">
         <thead>
           <tr>
             <th>Månadslön</th>
@@ -514,14 +548,21 @@
     </p>
 
     <div class="table-wrap">
-      <table id="history-table">
+      <label class="compact">Visa
+        <select id="history-view">
+          <option value="premie">ITP 1-gräns och premie</option>
+          <option value="tak">IBB och AP-tak</option>
+        </select>
+      </label>
+      <p class="compact">Belopp i kr per månad. IBB anges per år.</p>
+      <table id="history-table" data-view="premie">
         <thead>
           <tr>
             <th>År</th>
             <th>IBB</th>
-            <th>ITP 1 bas (4,5 % upp till)</th>
-            <th>AP-tak / mån</th>
-            <th>Din ITP 1 / mån</th>
+            <th><span class="wide">ITP 1 bas (4,5 % upp till)</span><span class="compact">Gräns</span></th>
+            <th>AP-tak<span class="wide"> / mån</span></th>
+            <th>Din ITP 1<span class="wide"> / mån</span></th>
           </tr>
         </thead>
         <tbody id="history-tbody">
@@ -556,7 +597,11 @@
     </div>
 
     <div class="table-wrap" style="margin-top:1.4rem">
-      <table id="calc-table">
+      <table class="compact">
+        <thead><tr><th>Post</th><th>Kr/mån</th></tr></thead>
+        <tbody id="mobile-results"></tbody>
+      </table>
+      <table id="calc-table" class="wide">
         <thead>
           <tr>
             <th>Post</th>
@@ -748,6 +793,9 @@ function calcITP1(monthSalary, ibb) {
 
 /* lock state for history table - Map<year(number) → lockedITP(number)> */
 const lockedRows = new Map();
+document.getElementById('history-view').addEventListener('change', event => {
+  document.getElementById('history-table').dataset.view = event.target.value;
+});
 
 function updateHistoryTable(salary) {
   const tbody = document.getElementById('history-tbody');
@@ -973,7 +1021,30 @@ const curveChart = new Chart(curveCtx, {
 const slider     = document.getElementById('salary-slider');
 const salaryLbl  = document.getElementById('salary-label');
 
+const amount = n => Math.round(n).toLocaleString('sv-SE');
+for (const salary of [30000, 54125, 70000]) {
+  const {ap, total} = calcPension(salary);
+  const row = document.getElementById('salary-examples').insertRow();
+  for (const n of [salary, ap, total]) row.insertCell().textContent = amount(n);
+}
+
+function compactResults(r) {
+  const body = document.getElementById('mobile-results');
+  body.replaceChildren();
+  for (const [label, key] of [
+    ['PGI (underlag)', 'pgi'], ['Inkomstpension', 'ip'], ['Premiepension', 'pp'],
+    ['Allmän pension', 'ap'], ['ITP 1 bas', 'itpBase'], ['ITP 1 tillägg', 'itpTop'],
+    ['ITP 1 totalt', 'itp'], ['Totalt intjänat', 'total']
+  ]) {
+    const row = body.insertRow();
+    if (['ap', 'itp', 'total'].includes(key)) row.style.fontWeight = 'bold';
+    row.insertCell().textContent = label;
+    row.insertCell().textContent = amount(r[key]);
+  }
+}
+
 function updateAll() {
+
   const s = parseInt(slider.value);
 
   // update gradient fill of slider
@@ -985,6 +1056,7 @@ function updateAll() {
 
   const r = calcPension(s);
   compareYears(s, r);
+  compactResults(r);
 
   document.getElementById('c-pgi').textContent       = fmt(r.pgi);
   document.getElementById('c-ip').textContent        = fmt(r.ip);
