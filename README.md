@@ -1,7 +1,7 @@
 # pension
 Interaktiv guide till det svenska pensionssystemet - allmän pension (PGI), ITP 1 och privat sparande. Ren HTML/CSS/JS.
 
-> **Vad kan du förvänta dig i pension?**
+> **Hur mycket tjänar du in till pensionen?**
 > En informativ och interaktiv guide till det svenska pensionssystemet – på svenska.
 
 Live: [davethebabe.github.io/pension](https://davethebabe.github.io/pension)
@@ -21,10 +21,10 @@ Sidan riktar sig till privatpersoner som vill förstå hur allmän pension, tjä
 | Sektion | Beskrivning |
 |---|---|
 | **Allmän pension** | Förklaring av inkomst- och premiepension, PGI-mekaniken (7 % avgift), 18,5 %-regeln och inkomsttaket |
-| **Tjänstepension (ITP 1)** | Avtalstabell, 4,5 %/30 %-reglerna, nyckeltal 2027, varning om stigande IBB |
+| **Tjänstepension (ITP 1)** | Avtalstabell, 4,5 %/30 %-reglerna, nyckeltal 2027, effekt av ändrat IBB |
 | **Löneexempel** | Statisk tabell med beräknade avsättningar för 30 000 / 54 125 / 70 000 kr/mån |
 | **Historik IBB** | Tabell 2020–2027 med IBB, ITP 1-gränser och AP-tak per år – med interaktiv lås-funktion |
-| **Interaktiv simulator** | Slider 10 000–120 000 kr/mån med live-uppdaterad tabell, stapeldiagram och kurvdiagram |
+| **Interaktiv simulator** | Slider 10 000–120 000 kr/mån med jämförelse mot föregående år, live-uppdaterad tabell, stapeldiagram och kurvdiagram |
 | **Privat sparande** | Råd, tumregler, riskperspektiv, systemets hållbarhet vs. tillräcklighet |
 | **Resurser** | Länkar till MinPension, Ekonomifakta, Avanza, Pensionsmyndigheten och podcavsnitt |
 
@@ -32,7 +32,7 @@ Sidan riktar sig till privatpersoner som vill förstå hur allmän pension, tjä
 
 ## Funktioner
 
-- **PGI-korrekt beräkning** – allmän pension räknas via pensionsgrundande inkomst efter 7 % avgiftsavdrag, inte direkt på bruttolön
+- **Årsbaserad PGI-beräkning** – allmän pension räknas via pensionsgrundande inkomst efter 7 % avgiftsavdrag, inte direkt på bruttolön
 - **Interaktiv lönesimulator** med stapeldiagram (per komponent) och kurvdiagram (avsättning som funktion av lönen)
 - **Historisk IBB-tabell** med lås-funktion: klicka på valfritt antal år för att frysa deras ITP 1-värde och jämföra med nuvarande lön
 - **Responsiv design** – fungerar på mobil och desktop
@@ -56,7 +56,8 @@ Sidan riktar sig till privatpersoner som vill förstå hur allmän pension, tjä
 | Parameter | Värde |
 |---|---|
 | Inkomstbasbelopp (IBB) | 86 600 kr |
-| Praktiskt inkomsttaket AP (8,07 × IBB / 12) | 58 239 kr/mån |
+| Avgiftstak (8,07 × IBB / 12) | 58 239 kr/mån |
+| Lön för maximalt intjänande | 58 200 kr/mån |
 | PGI-tak (7,5 × IBB / 12) | 54 125 kr/mån |
 | Allmän pensionsavgift | 7 % |
 | Pensionsrätt | 18,5 % av PGI (16 % IP + 2,5 % PP) |
@@ -97,6 +98,11 @@ Fri att använda och anpassa. Inga garantier lämnas för siffrornas aktualitet 
 ---
 
 ## Källor
+
+- [Pensionsmyndigheten – belopp och beräkningsregler 2027](https://www.pensionsmyndigheten.se/forsta-din-pension/om-pensionssystemet/sa-beraknas-din-pension-basbelopp-berakningsfaktorer-och-varderegler)
+- [Pensionsmyndigheten – allmän pension och livslång utbetalning](https://www.pensionsmyndigheten.se/forsta-din-pension/sa-fungerar-pensionen/allman-pension)
+- [Pensionsmyndigheten – premiepension](https://www.pensionsmyndigheten.se/forsta-din-pension/sa-fungerar-pensionen/premiepension-en-del-av-den-allmanna-pensionen)
+- [Avtalat – ITP 1](https://www.avtalat.se/din-tjanstepension/fa-koll-pa-tjanstepensionen/tjanstepensionen-itp-1/)
 
 - [Korrekt Redovisning – inkomstbasbelopp 2027](https://korrektredovisning.se/nya-lagar-och-regler-2027/)
 - [Pensionsmyndigheten – Årsredovisning 2024](https://www.pensionsmyndigheten.se/content/dam/pensionsmyndigheten/blanketter---broschyrer---faktablad/publikationer/%C3%A5rsredovisningar/pensionsmyndighetens-%C3%A5rsredovisning/Pensionsmyndighetens%20%C3%A5rsredovisning%202024.pdf)
