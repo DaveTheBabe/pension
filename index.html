@@ -176,7 +176,24 @@
       gap: .5rem;
     }
     .slider-header label { font-weight: 600; font-size: 1rem; }
+    .salary-controls { display: flex; align-items: center; gap: .5rem; }
+    .salary-controls button {
+      width: 44px;
+      height: 44px;
+      border: 1px solid var(--primary);
+      border-radius: 8px;
+      color: var(--primary);
+      background: var(--primary-light);
+      font: 600 1.5rem/1 system-ui;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .salary-controls button:active { background: var(--primary); color: white; }
+    .salary-controls button:disabled { opacity: .4; cursor: default; }
     .salary-display {
+      display: grid;
+      place-items: center;
+      min-height: 44px;
       background: var(--primary);
       color: #fff;
       padding: .35rem .9rem;
@@ -590,7 +607,11 @@
     <div class="slider-section">
       <div class="slider-header">
         <label for="salary-slider">Månadslön (brutto):</label>
-        <div class="salary-display" id="salary-label">45 000 kr</div>
+        <div class="salary-controls">
+          <button type="button" id="salary-down" aria-label="Minska månadslönen med 500 kronor">−</button>
+          <output class="salary-display" id="salary-label" for="salary-slider">45 000 kr</output>
+          <button type="button" id="salary-up" aria-label="Öka månadslönen med 500 kronor">+</button>
+        </div>
       </div>
       <input type="range" id="salary-slider" min="10000" max="120000" step="500" value="45000" />
       <div class="range-labels"><span>10 000 kr</span><span>120 000 kr</span></div>
@@ -1043,9 +1064,21 @@ function compactResults(r) {
   }
 }
 
-function updateAll() {
+const down = document.getElementById('salary-down');
+const up = document.getElementById('salary-up');
 
-  const s = parseInt(slider.value);
+function stepSalary(direction) {
+  slider.stepUp(direction);
+  slider.dispatchEvent(new Event('input', { bubbles: true }));
+}
+
+down.addEventListener('click', () => stepSalary(-1));
+up.addEventListener('click', () => stepSalary(1));
+
+function updateAll() {
+  const s = slider.valueAsNumber;
+  down.disabled = s <= Number(slider.min);
+  up.disabled = s >= Number(slider.max);
 
   // update gradient fill of slider
   const pct = ((s - 10000) / (120000 - 10000)) * 100;
